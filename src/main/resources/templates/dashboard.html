@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>E-Sports Player Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #0f0c29; color: white; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+        .navbar-custom { background: rgba(26, 26, 46, 0.95); border-bottom: 2px solid #00d2ff; padding: 15px; }
+        .container { margin-top: 40px; }
+
+        /* Interactive Card Style */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        /* Table Enhancements */
+        .table { color: white; margin-bottom: 0; }
+        .table thead { background: rgba(0, 210, 255, 0.2); }
+        .table-hover tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        /* Neon Buttons */
+        .btn-neon-green {
+            background: #28a745; border: none; color: white; font-weight: bold;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.4);
+        }
+        .btn-neon-green:hover { background: #218838; box-shadow: 0 0 20px rgba(40, 167, 69, 0.6); transform: translateY(-2px); }
+
+        .btn-neon-blue {
+            background: #00d2ff; border: none; color: #0f0c29; font-weight: bold;
+        }
+        .btn-neon-blue:hover { background: #00b8e6; box-shadow: 0 0 20px rgba(0, 210, 255, 0.6); transform: translateY(-2px); }
+
+        .logout-float { position: fixed; bottom: 20px; left: 20px; }
+    </style>
+</head>
+
+<body>
+<nav class="navbar-custom d-flex justify-content-between align-items-center">
+    <h4 class="mb-0 ms-3">🎮 <span style="color: #00d2ff;">ESPORTS</span> DASHBOARD</h4>
+    <div class="me-3">
+        <a href="/teams" class="btn btn-outline-light btn-sm me-2">Teams</a>
+        <a href="/tournaments" class="btn btn-outline-light btn-sm">Tournaments</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-6">
+            <h2 class="fw-bold">E-Sports Player Dashboard</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="/dashboard/add-player" class="btn btn-neon-green px-4 rounded-pill">
+                <i class="fas fa-plus"></i> Add New Player
+            </a>
+            <a href="/teams" class="btn btn-neon-blue px-4 rounded-pill ms-2">
+                <i class="fas fa-trophy"></i> Team Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="glass-card shadow-lg">
+        <div class="table-responsive">
+            <table class="table table-hover border-0">
+                <thead>
+                <tr>
+                    <th class="ps-4">Name</th>
+                    <th>Team</th>
+                    <th>Points</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${players}">
+                    <td class="ps-4 py-3 align-middle fw-bold" th:text="${p.name}">Amanraj</td>
+                    <td class="align-middle">
+                        <span class="badge bg-info text-dark" th:text="${p.team != null ? p.team.name : 'Free Agent'}"></span>
+                    </td>
+                    <td class="align-middle" th:text="${p.points}">0</td>
+                    <td class="text-center align-middle">
+                        <a th:href="@{/dashboard/edit-player/{id}(id=${p.id})}" class="btn btn-warning btn-sm me-1">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a th:href="@{/dashboard/delete-player/{id}(id=${p.id})}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="logout-float">
+    <form th:action="@{/login}" method="get">
+        <button type="submit" class="btn btn-outline-danger rounded-pill px-4 shadow">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

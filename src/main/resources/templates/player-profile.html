@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Profile | E-Sports</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: #0f0c29; color: white; font-family: 'Segoe UI', sans-serif; }
+        .profile-header { background: linear-gradient(45deg, #00d2ff, #3a7bd5); padding: 50px 0; border-radius: 0 0 50px 50px; box-shadow: 0 10px 30px rgba(0,210,255,0.3); }
+        .stat-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(0, 210, 255, 0.2); border-radius: 20px; padding: 25px; height: 100%; transition: 0.3s; }
+        .stat-card:hover { border-color: #00d2ff; transform: translateY(-5px); }
+        .avatar { width: 100px; height: 100px; border: 4px solid #0f0c29; border-radius: 50%; background: #1a1a2e; font-size: 3rem; }
+        .leaderboard-table { color: white; background: transparent; }
+        .leaderboard-table tr { border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .current-player { background: rgba(0, 210, 255, 0.1) !important; border: 1px solid #00d2ff !important; }
+    </style>
+</head>
+<body>
+
+<div th:if="${player != null}">
+    <div class="profile-header text-center">
+        <div class="avatar mx-auto mb-3 d-flex align-items-center justify-content-center">🎮</div>
+        <h1 class="fw-bold" th:text="${player.name}">Raman</h1>
+        <p class="badge bg-dark rounded-pill px-3 py-2" th:text="${player.team != null ? player.team.name : 'Free Agent'}">Team Name</p>
+    </div>
+
+    <div class="container mt-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <h6 class="text-info text-uppercase">Experience Points</h6>
+                    <h2 class="fw-bold text-white" th:text="${player.points}">2500</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <h6 class="text-info text-uppercase">Team Status</h6>
+                    <h4 th:text="${player.team != null ? 'Active Roster' : 'Looking for Team'}">Status</h4>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card text-center">
+                    <h6 class="text-info text-uppercase">Email Address</h6>
+                    <p class="mb-0 text-white"
+                       th:text="${player.email != null && !player.email.isEmpty() ? player.email : 'No Email Provided'}">
+                        rairaman042004@gmail.com
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="stat-card">
+                    <h4 class="mb-4"><i class="fas fa-users text-info me-2"></i> Team Roster</h4>
+                    <div th:if="${player.team != null}">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-secondary">Members:</span>
+                            <span class="badge bg-info text-dark" th:text="${teammates != null ? teammates.size() + 1 : 1}">1</span>
+                        </div>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2">⭐ <span th:text="${player.name}">Me</span> (You)</li>
+                            <li class="mb-2 text-secondary" th:each="mate : ${teammates}">👤 <span th:text="${mate.name}">Teammate</span></li>
+                        </ul>
+                        <div class="row text-center border-top border-secondary pt-3">
+                            <div class="col-6"><h6 class="text-success small">WINS</h6><h3 th:text="${player.team.wins ?: 0}">0</h3></div>
+                            <div class="col-6"><h6 class="text-danger small">LOSSES</h6><h3 th:text="${player.team.losses ?: 0}">0</h3></div>
+                        </div>
+                    </div>
+                    <div th:if="${player.team == null}" class="text-center py-4">
+                        <p class="text-secondary">You aren't in a team yet.</p>
+                        <a href="/teams" class="btn btn-sm btn-outline-info">Browse Teams</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="stat-card">
+                    <h4 class="mb-4"><i class="fas fa-trophy text-warning me-2"></i> Leaderboard</h4>
+                    <div class="table-responsive">
+                        <table class="table leaderboard-table">
+                            <thead>
+                            <tr class="text-secondary small">
+                                <th>RANK</th>
+                                <th>PLAYER</th>
+                                <th class="text-end">POINTS</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p, iter : ${leaderboard}" th:classappend="${p.id == player.id} ? 'current-player'">
+                                <td class="fw-bold" th:text="${iter.count}">1</td>
+                                <td th:text="${p.name}">Player Name</td>
+                                <td class="text-end text-info fw-bold" th:text="${p.points}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center my-5">
+            <a href="/player/login" class="btn btn-outline-danger px-5 rounded-pill">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container text-center mt-5" th:if="${player == null}">
+    <h1 class="display-1">🚫</h1>
+    <h2 class="text-danger">Profile Access Denied</h2>
+    <p class="text-secondary">Please login with your player credentials.</p>
+    <a href="/player/login" class="btn btn-primary mt-3 px-4">Login Page</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Player Login | Esports</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background: #0d0221; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-card {
+            background: #190933; border: 2px solid #ff007f; border-radius: 20px;
+            padding: 40px; width: 400px; box-shadow: 0 0 25px rgba(255, 0, 127, 0.3); color: white;
+        }
+        .form-control { background: #26114d; border: 1px solid #441d8d; color: white; margin-bottom: 20px; }
+        .btn-player { background: linear-gradient(45deg, #ff007f, #7a00ff); border: none; color: white; font-weight: bold; width: 100%; padding: 12px; }
+        .btn-player:hover { box-shadow: 0 0 15px #ff007f; transform: scale(1.02); }
+        .reg-link { color: #00d2ff; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="login-card text-center">
+    <h2 class="fw-bold mb-3">🎮 Player Login</h2>
+    <p class="text-secondary small mb-4">Enter the arena to track your stats</p>
+
+    <form th:action="@{/player/login}" method="post">
+        <input type="text" name="username" class="form-control" placeholder="Player Username" required>
+        <input type="password" name="password" class="form-control" placeholder="Password" required>
+        <button type="submit" class="btn btn-player">ENTER GAME</button>
+    </form>
+
+    <div class="mt-4">
+        <span class="small text-secondary">New player?</span>
+        <a href="/player/register" class="reg-link">Create Account</a>
+    </div>
+</div>
+</body>
+</html>

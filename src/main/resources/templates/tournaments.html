@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tournament Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .setup-card { background: #ffffff; border-left: 8px solid #198754; }
+        .tournament-row { transition: background 0.2s; cursor: pointer; }
+        .tournament-row:hover { background-color: #f8f9fa; }
+        .status-upcoming { background: rgba(13, 202, 240, 0.1); color: #0dcaf0; border: 1px solid #0dcaf0; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-5 shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">🎮 ESPORTS DASHBOARD</a>
+        <div class="d-flex gap-3">
+            <a href="/dashboard" class="text-white text-decoration-none px-2 opacity-75">Players</a>
+            <a href="/teams" class="text-white text-decoration-none px-2 opacity-75">Teams</a>
+            <a href="/tournaments" class="text-white text-decoration-none px-2 border-bottom border-2">Tournaments</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="card setup-card shadow-sm mb-5">
+        <div class="card-header bg-white py-3"><h5 class="mb-0 fw-bold text-dark">Setup New Championship</h5></div>
+        <div class="card-body p-4">
+            <form th:action="@{/tournaments/create}" method="post" class="row g-4">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">CHAMPIONSHIP NAME</label>
+                    <input type="text" name="name" class="form-control rounded-pill px-3 shadow-sm" placeholder="e.g. Winter Cup" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">MATCH FORMAT</label>
+                    <select name="format" class="form-select rounded-pill px-3 shadow-sm"><option value="Knockout">Knockout (Single Elim)</option></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">PARTICIPATING TEAMS</label>
+                    <select name="teamIds" class="form-select rounded-4 shadow-sm" multiple required style="height: 100px;"><option th:each="team : ${allTeams}" th:value="${team.id}" th:text="${team.name}"></option></select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-success w-100 rounded-pill fw-bold shadow">Create</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="p-4 bg-white border-bottom"><h4 class="mb-0 fw-bold"><i class="bi bi-list-stars me-2"></i>Active Tournaments</h4></div>
+            <table class="table table-borderless table-hover mb-0">
+                <thead class="bg-light"><tr class="small text-muted text-uppercase"><th>Name</th><th>Format</th><th>Status</th><th class="text-end pe-4">Manage</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tournaments}" class="tournament-row border-bottom">
+                    <td th:text="${t.name}" class="fw-bold ps-4"></td>
+                    <td th:text="${t.format}" class="text-secondary small"></td>
+                    <td><span class="badge status-upcoming px-3 py-2 rounded-pill" th:text="${t.status}"></span></td>
+                    <td class="text-end pe-4"><a th:href="@{/tournaments/manage/{id}(id=${t.id})}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">Manage Bracket</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<form th:action="@{/logout}" method="post" style="display: inline;">
+    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 ms-2">Logout</button>
+</form>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Global Leaderboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .rank-gold { color: #FFD700; font-weight: bold; font-size: 1.2rem; }
+        .rank-silver { color: #C0C0C0; font-weight: bold; font-size: 1.1rem; }
+        .rank-bronze { color: #CD7F32; font-weight: bold; }
+        .points-badge { background-color: #eef2ff; color: #4338ca; font-weight: bold; padding: 5px 12px; border-radius: 20px; }
+    </style>
+</head>
+<body class="container mt-5">
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📊 Global Leaderboard</h2>
+    <a href="/teams" class="btn btn-outline-dark">Back to Dashboard</a>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="leaderboardTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active" id="team-tab" data-bs-toggle="tab" data-bs-target="#team-rank" type="button">Team Rankings</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" id="player-tab" data-bs-toggle="tab" data-bs-target="#player-rank" type="button">Top Players</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="team-rank">
+        <table class="table table-hover shadow-sm align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Rank</th>
+                <th>Team Name</th>
+                <th>Wins</th>
+                <th>Losses</th>
+                <th>Win Rate</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="team, iter : ${teamRankings}">
+                <td th:classappend="${iter.index == 0 ? 'rank-gold' : (iter.index == 1 ? 'rank-silver' : (iter.index == 2 ? 'rank-bronze' : ''))}"
+                    th:text="${iter.count}"></td>
+                <td class="fw-bold" th:text="${team.name}"></td>
+                <td th:text="${team.wins}"></td>
+                <td th:text="${team.losses}"></td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             th:style="'width: ' + (${team.wins + team.losses == 0 ? 0 : (team.wins * 100.0) / (team.wins + team.losses)}) + '%'"
+                             th:text="${team.wins + team.losses == 0 ? '0%' : #numbers.formatPercent((team.wins * 1.0) / (team.wins + team.losses), 1, 0)}">
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="tab-pane fade" id="player-rank">
+        <table class="table table-hover shadow-sm align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Current Team</th>
+                <th>Age</th>
+                <th>Performance Points</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="player, iter : ${playerRankings}">
+                <td th:classappend="${iter.index == 0 ? 'rank-gold' : (iter.index == 1 ? 'rank-silver' : (iter.index == 2 ? 'rank-bronze' : ''))}"
+                    th:text="${iter.count}"></td>
+                <td class="fw-bold" th:text="${player.name}"></td>
+                <td>
+                    <span class="badge bg-light text-dark border"
+                          th:text="${player.team != null ? player.team.name : 'Free Agent'}"></span>
+                </td>
+                <td th:text="${player.age}"></td>
+                <td>
+                    <span class="points-badge" th:text="${player.points + ' PTS'}">0 PTS</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Captain Terminal | Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .dashboard-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; transition: 0.3s; }
+        .dashboard-card:hover { border-color: #38bdf8; }
+        .rank-badge { background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #0f172a; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; margin: 0 auto; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .top-player { background: rgba(234, 179, 8, 0.1); border-left: 4px solid #eab308 !important; }
+        .status-on-fire { color: #f87171; text-shadow: 0 0 10px rgba(248, 113, 113, 0.5); }
+        .table { color: #e2e8f0; border-color: #334155; }
+        .btn-recruit { background: #38bdf8; color: #0f172a; font-weight: 600; }
+
+        /* Enhanced Visibility for Leaderboard Header */
+.leaderboard-header {
+    color: #94a3b8; /* Brighter gray for better contrast */
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+}
+
+/* Optional: Add a subtle glow to the rank title */
+.dashboard-card h6 {
+    color: #38bdf8 !important; /* Changes title to the theme's cyan color */
+    text-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+}
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-3">
+        <div>
+            <h5 class="text-info mb-0">CAPTAIN TERMINAL</h5>
+            <h1 class="display-6 fw-bold" th:text="${team.name}">Team Australia</h1>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-dark border border-secondary p-2 mb-2">SERVER: ASIA-SOUTH</span><br>
+            <a href="/team/logout" class="btn btn-sm btn-outline-danger">TERMINATE SESSION</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="dashboard-card text-center mb-4">
+                <h6 class="text-muted text-uppercase small ls-wide">Global Leaderboard Rank</h6>
+                <div class="rank-badge my-3" th:text="'#' + ${teamRank}">#3</div>
+                <div class="row mt-4">
+                    <div class="col-6 border-end border-secondary">
+                        <small class="text-muted d-block">WINS</small>
+                        <h3 class="text-success mb-0" th:text="${team.wins}">11</h3>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">LOSSES</small>
+                        <h3 class="text-danger mb-0" th:text="${team.losses}">3</h3>
+                    </div>
+                </div>
+                <div class="mt-4 px-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Win Rate Efficiency</small>
+                        <small class="fw-bold text-info" th:text="${#numbers.formatDecimal(team.getWinRate(), 1, 1)} + '%'">79%</small>
+                    </div>
+                    <div class="progress" style="height: 6px; background: #0f172a;">
+                        <div class="progress-bar bg-info" th:style="'width: ' + ${team.getWinRate()} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h6>Roster Integrity</h6>
+                <div class="d-flex align-items-center justify-content-between mt-3">
+                    <h2 class="mb-0"><span th:text="${rosterCount}">3</span><small class="text-muted"> / 5</small></h2>
+                    <span th:if="${rosterCount < 5}" class="badge bg-warning text-dark">INCOMPLETE</span>
+                    <span th:if="${rosterCount >= 5}" class="badge bg-success">COMBAT READY</span>
+                </div>
+                <div class="progress mt-2" style="height: 4px; background: #0f172a;">
+                    <div class="progress-bar bg-warning" th:style="'width: ' + ${rosterProgress} + '%'"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="dashboard-card mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0"><i class="fas fa-users-cog me-2 text-info"></i> Squad Leaderboard</h5>
+                    <small class="text-muted">Ranked by Individual Performance</small>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr class="text-muted small uppercase">
+                            <th>RANK</th>
+                            <th>OPERATIVE</th>
+                            <th class="text-center">ELO POINTS</th>
+                            <th>STATUS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="player, iter : ${members}" th:classappend="${iter.count == 1} ? 'top-player'">
+                            <td class="fw-bold" th:text="${iter.count}">1</td>
+                            <td>
+                                <span th:text="${player.name}">PlayerName</span>
+                                <span th:if="${iter.count == 1}" class="ms-2 badge rounded-pill bg-warning text-dark px-2">
+                                        <i class="fas fa-crown me-1"></i> TOP CONTRIBUTOR
+                                    </span>
+                            </td>
+                            <td class="text-center fw-mono" th:text="${player.points}">1500</td>
+                            <td><span class="badge bg-success-subtle text-success border border-success px-3">ACTIVE</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h5 class="mb-3 text-warning"><i class="fas fa-user-plus me-2"></i> Unassigned Operatives</h5>
+                <div class="table-responsive" style="max-height: 300px;">
+                    <table class="table table-sm table-hover border-top border-secondary">
+                        <tbody class="small">
+                        <tr th:each="agent : ${freeAgents}">
+                            <td th:text="${agent.name}">Agent Name</td>
+                            <td class="text-info" th:text="${agent.points} + ' pts'">1200 pts</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-recruit py-0 px-2">ANALYZE</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

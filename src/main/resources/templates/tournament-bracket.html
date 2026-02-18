@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tournament Brackets</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        :root { --primary-dark: #121212; --accent-blue: #0d6efd; --glass-bg: rgba(255, 255, 255, 0.95); }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { background: linear-gradient(90deg, #1a1a1a 0%, #333333 100%) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); transition: transform 0.3s ease; }
+        .bracket-header { background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%); color: white; border-radius: 15px 15px 0 0 !important; }
+        .score-input { width: 70px; font-weight: bold; border-radius: 10px; border: 2px solid #e9ecef; transition: all 0.2s; }
+        .score-input:focus { border-color: #0d6efd; box-shadow: 0 0 8px rgba(13,110,253,0.2); }
+        .team-name { font-size: 1.1rem; color: #1a1a1a; letter-spacing: 0.5px; }
+        .finalized-badge { background: #6c757d; padding: 8px 16px; border-radius: 50px; font-weight: 600; }
+        .save-btn { border-radius: 50px; padding: 6px 20px; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/tournaments">🏆 <span class="text-info">ESPORTS</span> MANAGER</a>
+        <div class="navbar-nav ms-auto gap-3">
+            <a class="nav-link px-3" href="/dashboard">Players</a>
+            <a class="nav-link px-3" href="/teams">Teams</a>
+            <a class="nav-link px-3 active bg-primary rounded" href="/tournaments">Tournaments</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="fw-bold text-dark border-start border-primary border-5 ps-3" th:text="${tournament.name + ' - Bracket Management'}"></h2>
+    </div>
+
+    <div class="card mb-5 p-3">
+        <div class="card-body">
+            <form th:action="@{/tournaments/add-bracket}" method="post" class="row g-3 align-items-center">
+                <input type="hidden" name="tournamentId" th:value="${tournament.id}">
+                <div class="col-md-9">
+                    <input type="text" name="bracketName" class="form-control form-control-lg border-0 bg-light rounded-pill px-4" placeholder="Enter New Bracket Name..." required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold shadow-sm">Add Bracket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:each="bracket : ${tournament.brackets}" class="card mb-5 overflow-hidden">
+        <div class="card-header bracket-header py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3 me-2"></i><span th:text="${bracket.name}"></span></h5>
+            <span class="badge bg-white text-primary rounded-pill px-3" th:text="'ID: ' + ${bracket.id}"></span>
+        </div>
+        <div class="card-body p-4 bg-white">
+            <form th:action="@{/tournaments/fix-match-manual}" method="post" class="row g-3 mb-4 p-4 bg-light rounded-4 border border-dashed">
+                <input type="hidden" name="tournamentId" th:value="${tournament.id}">
+                <input type="hidden" name="bracketId" th:value="${bracket.id}">
+                <div class="col-md-5"><select name="teamAId" class="form-select shadow-sm" required><option value="">-- Select Team 1 --</option><option th:each="team : ${participantTeams}" th:value="${team.id}" th:text="${team.name}"></option></select></div>
+                <div class="col-md-5"><select name="teamBId" class="form-select shadow-sm" required><option value="">-- Select Team 2 --</option><option th:each="team : ${participantTeams}" th:value="${team.id}" th:text="${team.name}"></option></select></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm rounded-pill">Pair Teams</button></div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr class="text-secondary small fw-bold text-uppercase">
+                        <th>Team A</th><th class="text-center">Score Control</th><th>Team B</th><th class="text-center">Match Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="mId : ${bracket.matchIds}" th:with="m=${matchRepo.findById(mId).orElse(null)}">
+                        <th:block th:if="${m != null}">
+                            <td class="team-name fw-bold text-primary" th:text="${m.teamA}"></td>
+                            <td class="text-center">
+                                <div th:if="${m.finalized}" class="d-flex justify-content-center align-items-center gap-4">
+                                    <span class="display-6 fw-bold text-dark" th:text="${m.teamAScore}">0</span>
+                                    <span class="h2 text-muted">-</span>
+                                    <span class="display-6 fw-bold text-dark" th:text="${m.teamBScore}">0</span>
+                                </div>
+                                <form th:unless="${m.finalized}" th:action="@{/tournaments/finalize-match}" method="post" class="d-flex justify-content-center align-items-center gap-3">
+                                    <input type="hidden" name="matchId" th:value="${m.id}"><input type="hidden" name="tournamentId" th:value="${tournament.id}">
+                                    <input type="number" name="scoreA" th:value="${m.teamAScore}" class="form-control text-center score-input" required>
+                                    <span class="fw-bold text-muted">VS</span>
+                                    <input type="number" name="scoreB" th:value="${m.teamBScore}" class="form-control text-center score-input" required>
+                                    <button type="submit" class="btn btn-primary btn-sm save-btn shadow-sm" onclick="return confirm('Finalize Match?')">Save</button>
+                                </form>
+                            </td>
+                            <td class="team-name fw-bold text-primary" th:text="${m.teamB}"></td>
+                            <td class="text-center">
+                                <span th:if="${m.finalized}" class="badge finalized-badge shadow-sm"><i class="bi bi-check-circle me-2"></i>Finalized</span>
+                                <span th:unless="${m.finalized}" class="badge bg-success rounded-pill px-3 py-2 shadow-sm">Live Match</span>
+                            </td>
+                        </th:block>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
